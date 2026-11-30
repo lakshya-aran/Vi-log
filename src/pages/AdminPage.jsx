@@ -89,6 +89,9 @@ export default function AdminPage() {
         </Card>
       )}
 
+      {/* xl: people table (5, sticky) beside the week's entries (7) */}
+      <div className="xl:grid xl:grid-cols-12 xl:gap-8 items-start">
+      <div className="xl:col-span-5 xl:sticky xl:top-8">
       <Card className="p-2 mb-2 overflow-x-auto">
         <table className="w-full text-sm">
           <thead><tr className="text-[10px] uppercase tracking-wider text-on-surface-variant">
@@ -108,6 +111,8 @@ export default function AdminPage() {
         </table>
       </Card>
       <p className="text-xs text-on-surface-variant mb-6 px-1">Click a person to see only their entries.</p>
+      </div>
+      <div className="xl:col-span-7 min-w-0">
 
       <div className="flex items-center gap-2 flex-wrap mb-4">
         <h2 className="text-lg font-bold flex-1">{person ? nameOf(person) : 'All entries'}</h2>
@@ -116,6 +121,8 @@ export default function AdminPage() {
       </div>
       {shown.length === 0 ? <Card><EmptyState icon="event_busy" title="No time logged this week" text="Nobody has logged time in this week yet." /></Card>
         : <EntryList entries={shown} personName={person ? null : nameOf} />}
+      </div>
+      </div>
     </>
   )
 }

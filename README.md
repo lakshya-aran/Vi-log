@@ -1,12 +1,12 @@
 # Time-Plan
 
-Time logging for **Vicharanashala Lab for Education Design**. Employees sign in, start a timer when they begin work, and stop it with a note on what they worked on. Their entries show up as a weekly timesheet that can be exported to CSV.
+Time logging for **Vicharanashala Lab for Education Design**. Employees sign in with Google, start a timer when they begin work, and stop it with a note on what they worked on. Their entries show up as a weekly timesheet that can be exported to CSV.
 
-Built with React (Vite) and Firebase (Authentication + Firestore). Hosted on Vercel as a static site.
+Built with React (Vite) and Firebase (Authentication with Google sign-in, plus Firestore). Hosted on Vercel as a static site.
 
 ## Features
 
-- Email/password sign-up and sign-in (Firebase Auth)
+- Google sign-in (any Google account) through Firebase Auth
 - Start/stop timer with an optional project/task and required work notes; the running timer and draft notes survive page reloads and work across devices
 - Log time manually for work done earlier
 - Today and this-week totals
@@ -17,11 +17,12 @@ Built with React (Vite) and Firebase (Authentication + Firestore). Hosted on Ver
 ## Firebase setup
 
 1. Create a project at https://console.firebase.google.com.
-2. **Authentication → Sign-in method → Email/Password → Enable.**
+2. **Authentication → Sign-in method → Google → Enable.** Email/Password isn't needed.
+   Under **Settings → User account linking**, keep "Link accounts that use the same email".
 3. **Firestore Database → Create database** (production mode).
 4. **Firestore → Rules:** paste the contents of `firestore.rules` and publish.
 5. **Project settings → Your apps → Add app → Web**, then copy the config values into the env vars below.
-6. After deploying, add your Vercel domain under **Authentication → Settings → Authorized domains**.
+6. Add your Vercel domains under **Authentication → Settings → Authorized domains** (`localhost` is there by default). Firebase doesn't take wildcards, so add the production domain and the branch alias you test on (e.g. `vi-log-git-<branch>-<team>.vercel.app`), not each preview URL.
 
 ## Environment variables
 
@@ -45,12 +46,16 @@ npm install
 npm run dev
 ```
 
-To develop without a real Firebase project, run the emulators (needs Java) and set `VITE_USE_EMULATOR=true` with `VITE_FIREBASE_PROJECT_ID=demo-log`:
+To develop without a real Firebase project, run the emulators (needs Java) and set `VITE_USE_EMULATOR=true` with `VITE_FIREBASE_PROJECT_ID=demo-log`. The Auth emulator shows a fake Google account picker, where you can add test accounts:
 
 ```
 npm run emulators
 npm run dev
 ```
+
+## Switching from email/password
+
+Earlier versions used email and password. Anyone with an old account signs in with Google using the **same email**. Firebase keeps one account per email, so they get the same account and all their entries, tasks and goals. If an old account's email isn't a Google account, create a Google account for that address first (accounts.google.com → "Use your existing email"). Once everyone has switched, turn off **Authentication → Sign-in method → Email/Password**.
 
 ## Deploy to Vercel
 

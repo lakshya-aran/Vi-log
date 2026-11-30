@@ -42,3 +42,18 @@ export function heatmap(entries, weeks = 12, now = new Date()) {
 
 // 0..4 intensity bucket for a day's hours
 export const level = (ms) => (ms <= 0 ? 0 : ms < 2 * 3600e3 ? 1 : ms < 4 * 3600e3 ? 2 : ms < 6 * 3600e3 ? 3 : 4)
+
+// Direction of hours per day over a period: [{ ms, future? }] → { slope, dir: up|down|steady } or null
+export function trendOf(days) {
+  // Least-squares slope over the days so far, in hours per day; null with fewer than 3 days
+  const pts = days.filter((d) => !d.future).map((d, i) => [i, d.ms / 3600000])
+  if (pts.length < 3) return null
+  const n = pts.length
+  const mx = pts.reduce((s, [x]) => s + x, 0) / n
+  const my = pts.reduce((s, [, y]) => s + y, 0) / n
+  const num = pts.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0)
+  const den = pts.reduce((s, [x]) => s + (x - mx) ** 2, 0)
+  const slope = den ? num / den : 0
+  // Treat under ~5 minutes a day of change as steady
+  return { slope, dir: Math.abs(slope) < 0.08 ? 'steady' : slope > 0 ? 'up' : 'down' }
+}
