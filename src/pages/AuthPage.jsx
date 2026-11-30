@@ -49,7 +49,7 @@ export default function AuthPage() {
             <span className="font-headline font-extrabold text-xl text-secondary tabular-nums">17:02</span>
           </Ring>
           <ul className="space-y-2 text-sm">
-            {[['timer', 'One-click timer with auto-saved notes'], ['checklist', 'Tasks you can time directly'], ['insights', 'Reports, goals and streaks']].map(([i, t]) => (
+            {[['timer', 'One-click timer with auto-saved notes'], ['checklist', 'Tasks you can time directly'], ['insights', 'Weekly timesheet, trends and PDF reports']].map(([i, t]) => (
               <li key={t} className="flex items-center gap-2"><Icon name={i} className="text-primary text-[18px]" />{t}</li>
             ))}
           </ul>
