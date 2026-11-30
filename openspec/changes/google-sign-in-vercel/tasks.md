@@ -24,7 +24,7 @@
 
 ## 5. Production
 
-- [ ] 5.1 Ask the user before merging. Once approved, merge into `main` and verify the production deployment at `https://vi-log.vercel.app` is `READY`
+- [x] 5.1 Ask the user before merging. Once approved, merge into `main` and verify the production deployment at `https://vi-log.vercel.app` is `READY`
 - [ ] 5.2 On production, sign in with Google and verify the Timer, Tasks, Timesheet, Reports and (for the admin) Team pages load your existing data
 - [ ] 5.3 After the users from 1.1 have signed in with Google, turn off Authentication → Sign-in method → Email/Password. Verify Google sign-in still works on production
 

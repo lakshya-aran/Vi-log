@@ -11,7 +11,6 @@ import ReportsPage from './pages/ReportsPage'
 import { checkAdmin, saveProfile } from './entries'
 import { ToastProvider } from './components/toast'
 import { Card, Icon } from './components/ui'
-import ThemeSwitcher from './components/ThemeSwitcher'
 import Sidebar from './components/Sidebar'
 
 export const ORG = 'Vicharanashala Lab for Education Design'
@@ -74,19 +73,7 @@ function LoggedApp() {
     return <div className="min-h-screen grid place-items-center text-on-surface-variant"><Icon name="progress_activity" className="animate-spin text-3xl text-primary" /></div>
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <header className="h-16 px-4 sm:px-6 lg:px-10 2xl:px-14 flex items-center justify-between border-b border-outline-variant/30 bg-surface-container-lowest/85 backdrop-blur">
-          <Brand />
-          <ThemeSwitcher />
-        </header>
-        <main className="flex-1 flex items-center px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 animate-fade-up">
-          <div className="w-full"><AuthPage /></div>
-        </main>
-      </div>
-    )
-  }
+  if (!user) return <AuthPage />
 
   const nav = isAdmin ? [...NAV, ['/admin', 'Team', 'groups']] : NAV
   const sidebarProps = { nav, user, org: ORG, onSignOut: () => signOut(auth) }

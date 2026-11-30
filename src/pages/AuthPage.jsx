@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { signInWithGoogle } from '../firebase'
-import { ORG } from '../App'
-import { Card, Icon, Ring, btn } from '../components/ui'
+import { Icon } from '../components/ui'
 
 const closed = 'The Google sign-in window was closed before you finished. Try again when you are ready.'
 const messages = {
@@ -36,43 +35,43 @@ export default function AuthPage() {
     }
   }
 
+  // Only the four sections of the app and the Google button, on a calm light-green background.
+  // The colors are fixed (not theme tokens): this page looks the same whatever theme is picked.
   return (
-    <div className="grid lg:grid-cols-2 gap-10 xl:gap-20 items-center py-6 xl:px-8 2xl:px-16">
-      <div className="flex flex-col gap-4 sm:gap-6 xl:gap-8">
-        <div className="inline-flex items-center gap-2 self-start px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-secondary" />{ORG}
-        </div>
-        <h1 className="text-4xl sm:text-5xl xl:text-6xl 2xl:text-7xl font-extrabold tracking-tight leading-[1.05]">Calm, focused<br /><span className="text-primary">time tracking.</span></h1>
-        <p className="text-on-surface-variant max-w-md xl:max-w-lg xl:text-lg">Plan your tasks, run focused Pomodoro sessions, and see where your week went — all in one place.</p>
-        <div className="hidden sm:flex items-center gap-6">
-          <Ring value={0.68} size={120} stroke={10} glow label="Example progress ring">
-            <span className="font-headline font-extrabold text-xl text-secondary tabular-nums">17:02</span>
-          </Ring>
-          <ul className="space-y-2 text-sm">
-            {[['timer', 'One-click timer with auto-saved notes'], ['checklist', 'Tasks you can time directly'], ['insights', 'Weekly timesheet, trends and PDF reports']].map(([i, t]) => (
-              <li key={t} className="flex items-center gap-2"><Icon name={i} className="text-primary text-[18px]" />{t}</li>
-            ))}
-          </ul>
+    <main className="relative min-h-screen overflow-hidden grid place-items-center px-6"
+      style={{ background: 'linear-gradient(160deg, #f4fbf6 0%, #e5f3ea 50%, #d5ecdd 100%)' }}>
+      <div aria-hidden="true" className="absolute -top-32 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-60 animate-breathe" style={{ background: '#c9e8d4' }} />
+      <div aria-hidden="true" className="absolute -bottom-40 -right-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-50 animate-breathe" style={{ background: '#b9dfc7', animationDelay: '2s' }} />
+
+      <div className="relative flex flex-col items-center gap-12 sm:gap-14 animate-fade-up">
+        <h1 className="sr-only">Time-Plan: sign in</h1>
+        <ul className="flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-y-1 sm:gap-x-7 text-[2.5rem] sm:text-5xl lg:text-6xl leading-tight tracking-tight"
+          style={{ fontFamily: '"Fraunces", Georgia, serif', fontWeight: 400, color: '#24513d' }}>
+          {['Timer', 'Tasks', 'Timesheet', 'Reports'].map((w, i) => (
+            <li key={w} className="flex items-center gap-x-5 sm:gap-x-7">
+              {i > 0 && <span aria-hidden="true" className="hidden sm:block w-2 h-2 rounded-full" style={{ background: '#8cc0a0' }} />}
+              {w}
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-col items-center gap-4">
+          <button type="button" onClick={signIn} disabled={busy}
+            className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-[15px] font-semibold shadow-[0_6px_24px_rgba(36,81,61,0.15)] ring-1 ring-black/5 transition hover:shadow-[0_10px_30px_rgba(36,81,61,0.22)] hover:-translate-y-px active:translate-y-0 disabled:opacity-70"
+            style={{ color: '#1f2d26' }}>
+            {busy ? <Icon name="progress_activity" className="animate-spin text-[20px]" /> : <GoogleMark />}
+            Continue with Google
+          </button>
+          {error && <p className="max-w-sm text-center text-sm animate-fade-up" style={{ color: '#9b3b32' }} role="alert">{error}</p>}
         </div>
       </div>
-
-      <Card className="p-7 sm:p-8 xl:p-10 shadow-md w-full max-w-md xl:max-w-lg mx-auto">
-        <h2 className="text-2xl font-bold">Welcome</h2>
-        <p className="text-sm text-on-surface-variant mt-1 mb-6">Sign in to Time-Plan with your Google account.</p>
-        {error && <p className="mb-4 text-xs font-medium text-tertiary bg-tertiary/10 px-3 py-2 rounded-lg animate-fade-up" role="alert">{error}</p>}
-        <button type="button" className={`${btn.primary} w-full py-3`} disabled={busy} onClick={signIn}>
-          {busy ? <Icon name="progress_activity" className="animate-spin text-[18px]" /> : <GoogleMark />}
-          Continue with Google
-        </button>
-        <p className="text-xs text-on-surface-variant mt-5 text-center">Used an email and password before? Choose the Google account with that same email and your entries, tasks and goals carry over.</p>
-      </Card>
-    </div>
+    </main>
   )
 }
 
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" className="bg-white rounded-full p-[1px]">
+    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
       <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z" />
       <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" />
       <path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z" />

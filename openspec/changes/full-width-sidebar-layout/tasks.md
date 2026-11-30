@@ -16,6 +16,7 @@
 - [x] 2.4 Reports and Team pages: more cards and tables per row at `xl`/`2xl` (design table). Verify both CSV exports still work
 - [x] 2.8 Rework Reports per user feedback: remove the Total and Streak tiles, the hours-per-day bar chart, the goal line and the activity grid; add a small hours-per-day line chart with a trend label at the top right; replace Export CSV with Export PDF (print window) whose report includes totals, the line chart, by project, day by day and the 26-week activity grid. Verify the trend logic (up, down, steady, fewer than 3 days, future days), the print layout in an on-screen preview, and no sideways scroll at 390, 768, 1025, 1280 and 1745px
 - [x] 2.5 Sign-in screen: the introduction and the Google card share the full width on desktop and stack on mobile. Verify signed out at 1440px and 390px
+- [x] 2.9 Minimal sign-in screen per user feedback: only Timer · Tasks · Timesheet · Reports (Fraunces) and Continue with Google, centred on a light-green gradient; no header, headline, feature list, card or former-user note. Verify at 1568px and 390px (stacked words, no sideways scroll)
 
 ## 3. Checks
 

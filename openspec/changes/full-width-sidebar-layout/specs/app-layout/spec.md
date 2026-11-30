@@ -93,9 +93,13 @@ Below 1024px, the system SHALL show a compact top bar with the app name and a me
 - **WHEN** a person on a 390px-wide phone taps the menu button and then Tasks
 - **THEN** the drawer opens with every link, and after tapping Tasks it closes and the Tasks page shows
 
-### Requirement: Sign-in screen uses the full width
-The signed-out screen SHALL fill the window: on desktop the introduction and the Google sign-in card sit side by side across the full width, and on mobile they stack.
+### Requirement: Minimal sign-in screen
+The signed-out screen SHALL fill the window with a calm light-green background, whatever theme is chosen, and SHALL show only the words Timer, Tasks, Timesheet and Reports and a Continue with Google button in the middle, plus an error message under the button when sign-in fails. It SHALL NOT show a header, headline, description, feature list or card.
 
 #### Scenario: Signed out on desktop
 - **WHEN** a signed-out visitor opens the app at 1440px wide
-- **THEN** the introduction and the sign-in card share the full width, with no narrow centred column
+- **THEN** they see "Timer · Tasks · Timesheet · Reports" on one line and Continue with Google below it, centred on a light-green background, and nothing else
+
+#### Scenario: Signed out on a phone
+- **WHEN** a signed-out visitor opens the app at 390px wide
+- **THEN** the four words are stacked one per line above the button, with no sideways scrolling
