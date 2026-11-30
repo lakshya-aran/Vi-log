@@ -19,7 +19,7 @@
 
 ## 4. Preview deploy
 
-- [ ] 4.1 Ask the user before pushing `feature/google-sign-in` to GitHub. After the push, verify the Vercel preview for the branch is `READY` (Vercel connector `list_deployments`)
+- [x] 4.1 Ask the user before pushing `feature/google-sign-in` to GitHub. After the push, verify the Vercel preview for the branch is `READY` (Vercel connector `list_deployments`)
 - [ ] 4.2 On `https://vi-log-git-feature-google-sign-in-killer-guy.vercel.app`, verify: Google sign-in works (authorized domain), a former email/password account from 1.1 signing in with Google under the same email sees its old entries, tasks and goals, the admin account still sees the Team page, and a non-admin Google account doesn't
 
 ## 5. Production
