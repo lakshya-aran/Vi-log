@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { watchEntries, watchRunning } from '../entries'
 import { PRIORITIES, addTask, sortTasks, trackedByTask, updateTask, watchTasks } from '../tasks'
-import { dayKey, startOfWeek } from '../format'
+import { dayKey, duration, startOfWeek } from '../format'
 import { useActions, useNow } from '../hooks'
 import TaskRow from '../components/TaskRow'
 import { Card, CountUp, EmptyState, Icon, PageHeader, btn, field } from '../components/ui'
@@ -98,6 +98,9 @@ export default function TasksPage({ user }) {
 
       <AddTask uid={uid} projects={projects} onAdded={(title) => actions.toast({ message: `Added: ${title}`, icon: 'add_task' })} />
 
+      {/* xl: list (8) beside a summary column (4) */}
+      <div className="xl:grid xl:grid-cols-12 xl:gap-8 items-start">
+      <div className="xl:col-span-8 min-w-0">
       <div className="flex flex-wrap items-center gap-2 mt-6 mb-2">
         <div className="flex flex-wrap gap-1" role="tablist">
           {TABS.map(([k, label]) => (
@@ -151,6 +154,9 @@ export default function TasksPage({ user }) {
         </section>
       )}
       {tab === 'done' && done.length === 0 && <Card className="mt-4"><EmptyState icon="hourglass_empty" title="Nothing completed yet" text="Tick a task when it's done, and it shows up here." /></Card>}
+      </div>
+      <TaskSummary tasks={tasks} tracked={tracked} project={project} onProject={setProject} />
+      </div>
     </>
   )
 }
@@ -185,5 +191,77 @@ function AddTask({ uid, projects, onAdded }) {
         <button className={`${btn.primary} col-span-2 lg:col-span-1`}><Icon name="add" className="text-[18px]" />Add task</button>
       </form>
     </Card>
+  )
+}
+
+// Wide screens only: where the open work is, and where the time went
+function TaskSummary({ tasks, tracked, project, onProject }) {
+  const open = tasks.filter((t) => !t.done)
+  const byProject = {}
+  for (const t of tasks) {
+    const k = t.project || ''
+    byProject[k] ??= { open: 0, ms: 0 }
+    if (!t.done) byProject[k].open++
+    byProject[k].ms += tracked[t.id] || 0
+  }
+  const projectRows = Object.entries(byProject).sort((a, b) => b[1].open - a[1].open || b[1].ms - a[1].ms)
+  const top = tasks.filter((t) => tracked[t.id]).sort((a, b) => tracked[b.id] - tracked[a.id]).slice(0, 5)
+  const PR = [['high', 'High', 'bg-tertiary'], ['medium', 'Medium', 'bg-primary'], ['low', 'Low', 'bg-outline']]
+
+  return (
+    <aside className="hidden xl:flex xl:col-span-4 flex-col gap-4 sticky top-8 mt-6">
+      <Card className="p-5">
+        <h2 className="text-sm font-bold mb-3">Projects</h2>
+        {projectRows.length === 0 ? <p className="text-xs text-on-surface-variant">No tasks yet.</p> : (
+          <ul className="flex flex-col gap-1">
+            {projectRows.map(([name, v]) => {
+              const on = project === name && name !== ''
+              return (
+                <li key={name || '_none'}>
+                  <button disabled={!name} onClick={() => onProject(on ? '' : name)} aria-pressed={on}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm transition-colors ${on ? 'bg-primary-container text-on-primary-container font-semibold' : 'hover:bg-surface-container-low disabled:hover:bg-transparent'}`}>
+                    <span className="flex-1 truncate">{name || <span className="text-on-surface-variant italic">No project</span>}</span>
+                    <span className="text-xs text-on-surface-variant tabular-nums">{v.open} open</span>
+                    <span className="text-xs font-semibold tabular-nums w-14 text-right">{duration(v.ms)}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-sm font-bold mb-3">Open by priority</h2>
+        <div className="flex h-2 rounded-full overflow-hidden bg-surface-container-high mb-3">
+          {PR.map(([k, , bg]) => {
+            const n = open.filter((t) => t.priority === k).length
+            return n ? <span key={k} className={bg} style={{ width: `${(n / open.length) * 100}%` }} /> : null
+          })}
+        </div>
+        <ul className="grid grid-cols-3 gap-2">
+          {PR.map(([k, label, bg]) => (
+            <li key={k} className="text-xs text-on-surface-variant">
+              <span className="flex items-center gap-1.5"><span className={`w-2 h-2 rounded-full ${bg}`} />{label}</span>
+              <span className="block text-lg font-headline font-bold text-on-surface tabular-nums">{open.filter((t) => t.priority === k).length}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card className="p-5">
+        <h2 className="text-sm font-bold mb-3">Most time tracked</h2>
+        {top.length === 0 ? <p className="text-xs text-on-surface-variant">Press ▶ on a task to start tracking time against it.</p> : (
+          <ol className="flex flex-col gap-2">
+            {top.map((t) => (
+              <li key={t.id} className="flex items-center gap-3 text-sm">
+                <span className={`flex-1 truncate ${t.done ? 'line-through text-on-surface-variant' : ''}`}>{t.title}</span>
+                <span className="text-xs font-semibold tabular-nums">{duration(tracked[t.id])}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Card>
+    </aside>
   )
 }

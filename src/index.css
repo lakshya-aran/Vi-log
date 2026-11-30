@@ -50,6 +50,8 @@
   --animate-toast: toast-in .3s cubic-bezier(.2, .8, .2, 1) both;
   --animate-confetti: confetti 1.6s ease-out forwards;
   --animate-breathe: breathe 4s ease-in-out infinite;
+  --animate-fade-in: fade-in .2s ease-out both;
+  --animate-slide-in-left: slide-in-left .25s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 :root {
@@ -170,6 +172,8 @@
 .icon-fill { font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24; }
 
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes breathe { 0%, 100% { opacity: .35; transform: scale(1); } 50% { opacity: .6; transform: scale(1.08); } }
@@ -180,4 +184,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Reports → Export PDF: on screen the printable report is hidden; when printing, only it shows */
+.print-report { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  body > *:not(.print-report) { display: none !important; }
+  .print-report { display: block; font-size: 12px; }
+  .print-report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .break-inside-avoid { break-inside: avoid; }
 }
