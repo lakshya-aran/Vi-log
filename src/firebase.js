@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app'
-import { getAuth, connectAuthEmulator } from 'firebase/auth'
+import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
 
 const env = import.meta.env
@@ -26,6 +26,14 @@ export const missingConfig = Object.keys(required).filter((k) => !required[k])
 export const firebaseApp = missingConfig.length ? null : initializeApp(config)
 export const auth = firebaseApp && getAuth(firebaseApp)
 export const db = firebaseApp && getFirestore(firebaseApp)
+
+// Google is the only sign-in method. select_account makes Google ask which
+// account to use instead of silently picking the one already signed in.
+export function signInWithGoogle() {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  return signInWithPopup(auth, provider)
+}
 
 if (firebaseApp && env.VITE_USE_EMULATOR === 'true') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })

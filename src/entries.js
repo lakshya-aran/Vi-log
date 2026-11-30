@@ -1,5 +1,5 @@
 import {
-  addDoc, collection, collectionGroup, deleteDoc, doc, getDocs, limit, onSnapshot, orderBy, query,
+  addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query,
   serverTimestamp, setDoc, Timestamp, updateDoc, where,
 } from 'firebase/firestore'
 import { db } from './firebase'
@@ -92,12 +92,14 @@ function toEntry(d) {
 
 // ---------- Profiles and admin ----------
 
-// Saved so admins can show names next to entries
-export function saveProfile(user, name) {
+// Saved on every sign-in so admins can show names next to entries.
+// The Google name only fills in a missing name; one the user already has is kept.
+export async function saveProfile(user) {
+  const ref = doc(db, 'users', user.uid)
+  const current = (await getDoc(ref)).data()
   const profile = { email: user.email }
-  const n = name ?? user.displayName
-  if (n) profile.name = n
-  return setDoc(doc(db, 'users', user.uid), profile, { merge: true })
+  if (!current?.name && user.displayName) profile.name = user.displayName.slice(0, 100)
+  return setDoc(ref, profile, { merge: true })
 }
 
 export const DEFAULT_GOALS = { dailyGoalMin: 360, weeklyGoalMin: 1920 }
